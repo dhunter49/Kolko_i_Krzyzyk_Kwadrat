@@ -12,6 +12,13 @@ public class Point {
         this.y = obj.y;
     }
 
+    public int getX() {
+        return this.x;
+    }
+    public int getY() {
+        return this.y;
+    }
+
     public boolean equals(Point obj) {
         if(this.x == obj.x && this.y == obj.y)
             return true;

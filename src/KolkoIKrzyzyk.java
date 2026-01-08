@@ -90,6 +90,61 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         return null;
     }
 
+    public boolean checkIfFinished(Point boardPosition) {
+        int startingRow = boardPosition.getY() * 3;
+        int startingCol = boardPosition.getX() * 3;
+
+        // Line UpDown
+        for (int i = 0; i < 3; i++) {
+            int col = startingCol + i;
+            if (!buttons[startingRow][col].getText().equals("") &&
+                    buttons[startingRow][col].getText().equals(buttons[startingRow + 1][col].getText()) &&
+                    buttons[startingRow][col].getText().equals(buttons[startingRow + 2][col].getText())) {
+                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][col].getText().charAt(0);
+                return true;
+            }
+        }
+
+        // Line LeftRight
+        for (int i = 0; i < 3; i++) {
+            int row = startingRow + i;
+            if (!buttons[row][startingCol].getText().equals("") &&
+                    buttons[row][startingCol].getText().equals(buttons[row][startingCol + 1].getText()) &&
+                    buttons[row][startingCol].getText().equals(buttons[row][startingCol + 2].getText())) {
+                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[row][startingCol].getText().charAt(0);
+                return true;
+            }
+        }
+
+        // Diagonals
+        // Main
+        if (!buttons[startingRow][startingCol].getText().equals("") &&
+                buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
+                buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 2][startingCol + 2].getText())) {
+            finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol].getText().charAt(0);
+            return true;
+        }
+        // 2nd
+        if (!buttons[startingRow][startingCol + 2].getText().equals("") &&
+                buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
+                buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 2][startingCol].getText())) {
+            finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol + 2].getText().charAt(0);
+            return true;
+        }
+
+        // Draw
+        boolean full = true;
+        for (int r = startingRow; r < startingRow + 3; r++) {
+            for (int c = startingCol; c < startingCol + 3; c++) {
+                if (buttons[r][c].getText().equals("")) {
+                    return false;
+                }
+            }
+        }
+        finishedBoard[boardPosition.getX()][boardPosition.getY()] = 'D';
+        return true;
+    }
+
     public static void main(String[] args){
         new KolkoIKrzyzyk();
     }
