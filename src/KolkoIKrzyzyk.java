@@ -97,7 +97,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         // Line UpDown
         for (int i = 0; i < 3; i++) {
             int col = startingCol + i;
-            if (!buttons[startingRow][col].getText().equals("") &&
+            if (!buttons[startingRow][col].getText().isEmpty() &&
                     buttons[startingRow][col].getText().equals(buttons[startingRow + 1][col].getText()) &&
                     buttons[startingRow][col].getText().equals(buttons[startingRow + 2][col].getText())) {
                 finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][col].getText().charAt(0);
@@ -108,7 +108,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         // Line LeftRight
         for (int i = 0; i < 3; i++) {
             int row = startingRow + i;
-            if (!buttons[row][startingCol].getText().equals("") &&
+            if (!buttons[row][startingCol].getText().isEmpty() &&
                     buttons[row][startingCol].getText().equals(buttons[row][startingCol + 1].getText()) &&
                     buttons[row][startingCol].getText().equals(buttons[row][startingCol + 2].getText())) {
                 finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[row][startingCol].getText().charAt(0);
@@ -118,14 +118,14 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
 
         // Diagonals
         // Main
-        if (!buttons[startingRow][startingCol].getText().equals("") &&
+        if (!buttons[startingRow][startingCol].getText().isEmpty() &&
                 buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
                 buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 2][startingCol + 2].getText())) {
             finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol].getText().charAt(0);
             return true;
         }
         // 2nd
-        if (!buttons[startingRow][startingCol + 2].getText().equals("") &&
+        if (!buttons[startingRow][startingCol + 2].getText().isEmpty() &&
                 buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
                 buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 2][startingCol].getText())) {
             finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol + 2].getText().charAt(0);
@@ -136,7 +136,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         boolean full = true;
         for (int r = startingRow; r < startingRow + 3; r++) {
             for (int c = startingCol; c < startingCol + 3; c++) {
-                if (buttons[r][c].getText().equals("")) {
+                if (buttons[r][c].getText().isEmpty()) {
                     return false;
                 }
             }

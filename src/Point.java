@@ -20,10 +20,7 @@ public class Point {
     }
 
     public boolean equals(Point obj) {
-        if(this.x == obj.x && this.y == obj.y)
-            return true;
-        else
-            return false;
+        return this.x == obj.x && this.y == obj.y;
     }
 
     public Point getPositionOnBoard(){
