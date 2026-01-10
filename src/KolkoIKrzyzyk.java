@@ -71,6 +71,8 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         if(clickedButton.getText().isEmpty() &&
                 (boardPositionOfClicked.equals(lastClickedPositionOnBoard) || allowAnywhere) &&
                 finishedBoard[boardPositionOfClicked.getX()][boardPositionOfClicked.getY()] == ' ') {
+            clearColorOfPossibleSection(lastClickedPositionOnBoard);
+
             if (turnLabel.getText().equals("Kolej gracza: X")) {
                 clickedButton.setText("X");
                 turnLabel.setText("Kolej gracza: O");
@@ -86,11 +88,37 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
                     changeColorOfBoardSection(lastClickedPositionOnBoard,Color.white);
 
             allowAnywhere = finishedBoard[clickedPositionOnBoard.getX()][clickedPositionOnBoard.getY()] != ' ';
-            if(!allowAnywhere){
-                changeColorOfBoardSection(clickedPositionOnBoard,new Color(190,190,190));
-            }
+            changeColorOfPossibleSection(clickedPositionOnBoard);
 
             lastPoint = new Point(positionOfClicked);
+        }
+    }
+
+    public void clearColorOfPossibleSection(Point boardPosition){
+        if(!allowAnywhere) {
+            changeColorOfBoardSection(boardPosition, Color.white);
+        } else {
+            for(int row = 0; row < 3; row++){
+                for(int col = 0; col < 3; col++){
+                    if(finishedBoard[col][row] == ' ') {
+                        changeColorOfBoardSection(new Point(col, row), Color.white);
+                    }
+                }
+            }
+        }
+    }
+
+    public void changeColorOfPossibleSection(Point boardPosition){
+        if(!allowAnywhere) {
+            changeColorOfBoardSection(boardPosition, new Color(190, 190, 190));
+        } else {
+            for(int row = 0; row < 3; row++){
+                for(int col = 0; col < 3; col++){
+                    if(finishedBoard[col][row] == ' ') {
+                        changeColorOfBoardSection(new Point(col, row), new Color(190, 190, 190));
+                    }
+                }
+            }
         }
     }
 
