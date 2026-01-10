@@ -14,10 +14,8 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
     private char[][] finishedBoard = new char[3][3];
     private Point lastPoint = new Point(0,0);
     private boolean allowAnywhere;
-    private boolean firstMove;
 
     public KolkoIKrzyzyk() {
-        firstMove = true;
         allowAnywhere = true;
         for(int i = 0; i < 3; i++){
             for(int j = 0; j < 3; j++){
@@ -67,13 +65,11 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
 
         Point positionOfClicked = getPositionOfClickedButton(clickedButton);
         Point boardPositionOfClicked = positionOfClicked.getBoardPosition();
+        Point clickedPositionOnBoard = positionOfClicked.getPositionOnBoard();
         Point lastClickedPositionOnBoard = lastPoint.getPositionOnBoard();
 
-        if(!firstMove)
-            allowAnywhere = finishedBoard[lastClickedPositionOnBoard.getX()][lastClickedPositionOnBoard.getY()] != ' ';
-
         if(clickedButton.getText().isEmpty() &&
-                (firstMove || boardPositionOfClicked.equals(lastClickedPositionOnBoard) || allowAnywhere) &&
+                (boardPositionOfClicked.equals(lastClickedPositionOnBoard) || allowAnywhere) &&
                 finishedBoard[boardPositionOfClicked.getX()][boardPositionOfClicked.getY()] == ' ') {
             if (turnLabel.getText().equals("Kolej gracza: X")) {
                 clickedButton.setText("X");
@@ -82,14 +78,23 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
                 clickedButton.setText("O");
                 turnLabel.setText("Kolej gracza: X");
             }
+
             if(checkIfFinished(boardPositionOfClicked))
                 changeColorOfFinished(boardPositionOfClicked);
+            else
+                if(finishedBoard[lastClickedPositionOnBoard.getX()][lastClickedPositionOnBoard.getY()]==' ')
+                    changeColorOfBoardSection(lastClickedPositionOnBoard,Color.white);
+
+            allowAnywhere = finishedBoard[clickedPositionOnBoard.getX()][clickedPositionOnBoard.getY()] != ' ';
+            if(!allowAnywhere){
+                changeColorOfBoardSection(clickedPositionOnBoard,new Color(190,190,190));
+            }
 
             lastPoint = new Point(positionOfClicked);
-            if (firstMove) firstMove = false;
         }
     }
 
+    // Checks to which color the section should be changed to and forwards it to another method.
     public void changeColorOfFinished(Point boardPosition){
         if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == 'X')
             changeColorOfBoardSection(boardPosition, new Color(170,170,255));
