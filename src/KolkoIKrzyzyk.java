@@ -24,11 +24,11 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         }
 
         setTitle("Kółko i Krzyżyk^2");
-        setSize(600, 600);
+        setSize(600, 630);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        turnLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        turnLabel.setFont(new Font("Arial", Font.BOLD, 30));
         add(turnLabel, BorderLayout.NORTH);
 
         mainBoardPanel.setLayout(new GridLayout(3, 3, 5, 5));
@@ -47,6 +47,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
                         buttons[globalRow][globalCol] = new JButton("");
                         buttons[globalRow][globalCol].addActionListener(this);
                         buttons[globalRow][globalCol].setBackground(Color.white);
+                        buttons[globalRow][globalCol].setFont(new Font("Arial", Font.BOLD, 25));
                         boardPanels[row][col].add(buttons[globalRow][globalCol]);
                     }
                 }
@@ -75,10 +76,14 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
 
             if (turnLabel.getText().equals("Kolej gracza: X")) {
                 clickedButton.setText("X");
+                clickedButton.setForeground(new Color(0,0,170));
                 turnLabel.setText("Kolej gracza: O");
+                turnLabel.setForeground(new Color(0,170,0));
             } else {
                 clickedButton.setText("O");
+                clickedButton.setForeground(new Color(0,170,0));
                 turnLabel.setText("Kolej gracza: X");
+                turnLabel.setForeground(new Color(0,0,170));
             }
 
             if(checkIfFinished(boardPositionOfClicked))
