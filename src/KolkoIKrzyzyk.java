@@ -14,8 +14,10 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
     private char[][] finishedBoard = new char[3][3];
     private Point lastPoint = new Point(0,0);
     private boolean allowAnywhere;
+    private boolean firstMove;
 
     public KolkoIKrzyzyk() {
+        firstMove = true;
         allowAnywhere = true;
         for(int i = 0; i < 3; i++){
             for(int j = 0; j < 3; j++){
@@ -46,6 +48,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
                         int globalCol = col * 3 + j;
                         buttons[globalRow][globalCol] = new JButton("");
                         buttons[globalRow][globalCol].addActionListener(this);
+                        buttons[globalRow][globalCol].setBackground(Color.white);
                         boardPanels[row][col].add(buttons[globalRow][globalCol]);
                     }
                 }
@@ -66,22 +69,48 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         Point boardPositionOfClicked = positionOfClicked.getBoardPosition();
         Point lastClickedPositionOnBoard = lastPoint.getPositionOnBoard();
 
-        if(clickedButton.getText().isEmpty() && (boardPositionOfClicked.equals(lastClickedPositionOnBoard) || allowAnywhere)){
-            if(turnLabel.getText().equals("Kolej gracza: X")){
+        if(!firstMove)
+            allowAnywhere = finishedBoard[lastClickedPositionOnBoard.getX()][lastClickedPositionOnBoard.getY()] != ' ';
+
+        if(clickedButton.getText().isEmpty() &&
+                (firstMove || boardPositionOfClicked.equals(lastClickedPositionOnBoard) || allowAnywhere) &&
+                finishedBoard[boardPositionOfClicked.getX()][boardPositionOfClicked.getY()] == ' ') {
+            if (turnLabel.getText().equals("Kolej gracza: X")) {
                 clickedButton.setText("X");
                 turnLabel.setText("Kolej gracza: O");
             } else {
                 clickedButton.setText("O");
                 turnLabel.setText("Kolej gracza: X");
             }
+            if(checkIfFinished(boardPositionOfClicked))
+                changeColorOfFinished(boardPositionOfClicked);
+
             lastPoint = new Point(positionOfClicked);
+            if (firstMove) firstMove = false;
+        }
+    }
+
+    public void changeColorOfFinished(Point boardPosition){
+        if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == 'X')
+            changeColorOfBoardSection(boardPosition, new Color(170,170,255));
+        else if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == 'O')
+            changeColorOfBoardSection(boardPosition, new Color(170,255,170));
+        else if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == 'D')
+            changeColorOfBoardSection(boardPosition, new Color(255,255,170));
+    }
+
+    public void changeColorOfBoardSection(Point boardPosition, Color color) {
+        for(int yButton = boardPosition.getY()*3; yButton < boardPosition.getY()*3+3; yButton++){
+            for(int xButton = boardPosition.getX()*3; xButton < boardPosition.getX()*3+3; xButton++){
+                buttons[yButton][xButton].setBackground(color);
+            }
         }
     }
 
     public Point getPositionOfClickedButton(JButton button) {
-        for(int x=0;x<9;x++){
-            for(int y=0;y<9;y++){
-                if(button==buttons[x][y]){
+        for(int y=0;y<9;y++){
+            for(int x=0;x<9;x++){
+                if(button==buttons[y][x]){
                     Point out = new Point(x,y);
                     return out;
                 }
@@ -94,37 +123,31 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         int startingRow = boardPosition.getY() * 3;
         int startingCol = boardPosition.getX() * 3;
 
-        // Line UpDown
         for (int i = 0; i < 3; i++) {
-            int col = startingCol + i;
-            if (!buttons[startingRow][col].getText().isEmpty() &&
-                    buttons[startingRow][col].getText().equals(buttons[startingRow + 1][col].getText()) &&
-                    buttons[startingRow][col].getText().equals(buttons[startingRow + 2][col].getText())) {
-                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][col].getText().charAt(0);
+            if (!buttons[startingRow + i][startingCol].getText().isEmpty() &&
+                    buttons[startingRow + i][startingCol].getText().equals(buttons[startingRow + i][startingCol + 1].getText()) &&
+                    buttons[startingRow + i][startingCol].getText().equals(buttons[startingRow + i][startingCol + 2].getText())) {
+                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow + i][startingCol].getText().charAt(0);
                 return true;
             }
         }
 
-        // Line LeftRight
         for (int i = 0; i < 3; i++) {
-            int row = startingRow + i;
-            if (!buttons[row][startingCol].getText().isEmpty() &&
-                    buttons[row][startingCol].getText().equals(buttons[row][startingCol + 1].getText()) &&
-                    buttons[row][startingCol].getText().equals(buttons[row][startingCol + 2].getText())) {
-                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[row][startingCol].getText().charAt(0);
+            if (!buttons[startingRow][startingCol + i].getText().isEmpty() &&
+                    buttons[startingRow][startingCol + i].getText().equals(buttons[startingRow + 1][startingCol + i].getText()) &&
+                    buttons[startingRow][startingCol + i].getText().equals(buttons[startingRow + 2][startingCol + i].getText())) {
+                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol + i].getText().charAt(0);
                 return true;
             }
         }
 
-        // Diagonals
-        // Main
         if (!buttons[startingRow][startingCol].getText().isEmpty() &&
                 buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
                 buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 2][startingCol + 2].getText())) {
             finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol].getText().charAt(0);
             return true;
         }
-        // 2nd
+
         if (!buttons[startingRow][startingCol + 2].getText().isEmpty() &&
                 buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
                 buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 2][startingCol].getText())) {
@@ -132,8 +155,6 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
             return true;
         }
 
-        // Draw
-        boolean full = true;
         for (int r = startingRow; r < startingRow + 3; r++) {
             for (int c = startingCol; c < startingCol + 3; c++) {
                 if (buttons[r][c].getText().isEmpty()) {
