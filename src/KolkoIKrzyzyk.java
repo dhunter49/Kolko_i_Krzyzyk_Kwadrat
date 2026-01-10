@@ -4,24 +4,29 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 public class KolkoIKrzyzyk extends JFrame implements ActionListener {
-    private enum State {NOT_FINISHED, WON_X, WON_O, DRAW}
+    private enum State {UNFINISHED, WON_X, WON_O, DRAW}
 
+    // Buttons for all boards
     private JButton[][] buttons = new JButton[9][9];
+    // Changing label telling whose turn it is
     private JLabel turnLabel = new JLabel("Kolej gracza: X", SwingConstants.CENTER);
-    private JLabel resultLabel = new JLabel(" ", SwingConstants.CENTER);
+    // Panels holding 9 buttons each for each small board
     private JPanel[][] boardPanels = new JPanel[3][3];
+    // Panel holding small boards
     private JPanel mainBoardPanel = new JPanel();
 
     // Table stores if a small board is won by x, won by y, came to a draw or is unfinished
     private State[][] finishedBoard = new State[3][3];
+    // Stores last successful position of a click
     private Point lastPoint = new Point(0,0);
+    // Stores if a player should be allowed to place on any unfinished board
     private boolean allowAnywhere;
 
     public KolkoIKrzyzyk() {
         allowAnywhere = true;
         for(int i = 0; i < 3; i++){
             for(int j = 0; j < 3; j++){
-                finishedBoard[i][j]=State.NOT_FINISHED;
+                finishedBoard[i][j]=State.UNFINISHED;
             }
         }
 
@@ -31,6 +36,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         setLayout(new BorderLayout());
 
         turnLabel.setFont(new Font("Arial", Font.BOLD, 30));
+        turnLabel.setForeground(new Color(0,0,170));
         add(turnLabel, BorderLayout.NORTH);
 
         mainBoardPanel.setLayout(new GridLayout(3, 3, 5, 5));
@@ -58,7 +64,6 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         }
 
         add(mainBoardPanel, BorderLayout.CENTER);
-        add(resultLabel, BorderLayout.SOUTH);
         setVisible(true);
     }
 
@@ -66,16 +71,28 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
     public void actionPerformed(ActionEvent e) {
         JButton clickedButton = (JButton) e.getSource();
 
+        // Position of NOW clicked button on a big board (0-2,0-2)
         Point positionOfClicked = getPositionOfClickedButton(clickedButton);
+        // Position of board that the NOW clicked button is (0-2,0-2)
         Point boardPositionOfClicked = positionOfClicked.getBoardPosition();
+        // Position of NOW clicked button on a small board (0-2,0-2)
         Point clickedPositionOnBoard = positionOfClicked.getPositionOnBoard();
+        // Position of LAST clicked button on a small board (0-2,0-2)
         Point lastClickedPositionOnBoard = lastPoint.getPositionOnBoard();
 
         if(clickedButton.getText().isEmpty() &&
                 (boardPositionOfClicked.equals(lastClickedPositionOnBoard) || allowAnywhere) &&
-                finishedBoard[boardPositionOfClicked.getX()][boardPositionOfClicked.getY()] == State.NOT_FINISHED) {
+                finishedBoard[boardPositionOfClicked.getX()][boardPositionOfClicked.getY()] == State.UNFINISHED) {
+            // Now we are sure the clicked button could be clicked (was white),
+            // meaning:
+            // it was on a board pointing by last click or allowAnywhere was true
+            // it was on an unfinished board
+            // it was empty
+
+            // Changes white to gray
             clearColorOfPossibleSection(lastClickedPositionOnBoard);
 
+            // Adds text to clicked button and changes turn
             if (turnLabel.getText().equals("Kolej gracza: X")) {
                 clickedButton.setText("X");
                 clickedButton.setForeground(new Color(0,0,170));
@@ -88,27 +105,29 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
                 turnLabel.setForeground(new Color(0,0,170));
             }
 
+            // If the small board was finished - change its color
             if(checkIfFinished(boardPositionOfClicked))
                 changeColorOfFinished(boardPositionOfClicked);
-            else
-                if(finishedBoard[lastClickedPositionOnBoard.getX()][lastClickedPositionOnBoard.getY()] == State.NOT_FINISHED)
-                    changeColorOfBoardSection(lastClickedPositionOnBoard,Color.white);
 
-            allowAnywhere = finishedBoard[clickedPositionOnBoard.getX()][clickedPositionOnBoard.getY()] != State.NOT_FINISHED;
+            // If clicked is pointing to a finished board, allow the next player to click anywhere
+            allowAnywhere = finishedBoard[clickedPositionOnBoard.getX()][clickedPositionOnBoard.getY()] != State.UNFINISHED;
+
+            // Changes buttons to white where next player is allowed clicking
             changeColorOfPossibleSection(clickedPositionOnBoard);
 
+            // Sets NOW clicked as LAST clicked
             lastPoint = new Point(positionOfClicked);
         }
     }
 
     public void clearColorOfPossibleSection(Point boardPosition){
         if(!allowAnywhere) {
-            changeColorOfBoardSection(boardPosition, Color.white);
+            changeColorOfBoardSection(boardPosition, new Color(190, 190, 190));
         } else {
             for(int row = 0; row < 3; row++){
                 for(int col = 0; col < 3; col++){
-                    if(finishedBoard[col][row] == State.NOT_FINISHED) {
-                        changeColorOfBoardSection(new Point(col, row), Color.white);
+                    if(finishedBoard[col][row] == State.UNFINISHED) {
+                        changeColorOfBoardSection(new Point(col, row), new Color(190, 190, 190));
                     }
                 }
             }
@@ -117,12 +136,12 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
 
     public void changeColorOfPossibleSection(Point boardPosition){
         if(!allowAnywhere) {
-            changeColorOfBoardSection(boardPosition, new Color(190, 190, 190));
+            changeColorOfBoardSection(boardPosition, Color.white);
         } else {
             for(int row = 0; row < 3; row++){
                 for(int col = 0; col < 3; col++){
-                    if(finishedBoard[col][row] == State.NOT_FINISHED) {
-                        changeColorOfBoardSection(new Point(col, row), new Color(190, 190, 190));
+                    if(finishedBoard[col][row] == State.UNFINISHED) {
+                        changeColorOfBoardSection(new Point(col, row), Color.white);
                     }
                 }
             }
@@ -215,7 +234,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
     public State checkIfGameIsFinished() {
         // Checking LeftRight
         for (int i = 0; i < 3; i++) {
-            if (finishedBoard[0][i] != State.NOT_FINISHED && finishedBoard[0][i] != State.DRAW &&
+            if (finishedBoard[0][i] != State.UNFINISHED && finishedBoard[0][i] != State.DRAW &&
                     finishedBoard[0][i] == finishedBoard[1][i] &&
                     finishedBoard[0][i] == finishedBoard[2][i]) {
                 return finishedBoard[0][i];
@@ -224,7 +243,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
 
         // Checking UpDown
         for (int i = 0; i < 3; i++) {
-            if (finishedBoard[i][0] != State.NOT_FINISHED && finishedBoard[i][0] != State.DRAW &&
+            if (finishedBoard[i][0] != State.UNFINISHED && finishedBoard[i][0] != State.DRAW &&
                     finishedBoard[i][0] == finishedBoard[i][1] &&
                     finishedBoard[i][0] == finishedBoard[i][2]) {
                 return finishedBoard[i][0];
@@ -232,14 +251,14 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         }
 
         // Checking diag LeftUpRightDown
-        if (finishedBoard[0][0] != State.NOT_FINISHED && finishedBoard[0][0] != State.DRAW &&
+        if (finishedBoard[0][0] != State.UNFINISHED && finishedBoard[0][0] != State.DRAW &&
                 finishedBoard[0][0] == finishedBoard[1][1] &&
                 finishedBoard[0][0] == finishedBoard[2][2]) {
             return finishedBoard[0][0];
         }
 
         // Checking diag RightUpLeftDown
-        if (finishedBoard[2][0] != State.NOT_FINISHED && finishedBoard[2][0] != State.DRAW &&
+        if (finishedBoard[2][0] != State.UNFINISHED && finishedBoard[2][0] != State.DRAW &&
                 finishedBoard[2][0] == finishedBoard[1][1] &&
                 finishedBoard[2][0] == finishedBoard[0][2]) {
             return finishedBoard[2][0];
@@ -248,8 +267,8 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         // Checking if full
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
-                if (finishedBoard[r][c] == State.NOT_FINISHED) {
-                    return State.NOT_FINISHED;
+                if (finishedBoard[r][c] == State.UNFINISHED) {
+                    return State.UNFINISHED;
                 }
             }
         }
