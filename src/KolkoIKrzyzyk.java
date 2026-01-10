@@ -135,7 +135,9 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
     public void changeColorOfBoardSection(Point boardPosition, Color color) {
         for(int yButton = boardPosition.getY()*3; yButton < boardPosition.getY()*3+3; yButton++){
             for(int xButton = boardPosition.getX()*3; xButton < boardPosition.getX()*3+3; xButton++){
-                buttons[yButton][xButton].setBackground(color);
+                if (!buttons[yButton][xButton].getBackground().equals(color)) {
+                    buttons[yButton][xButton].setBackground(color);
+                }
             }
         }
     }
