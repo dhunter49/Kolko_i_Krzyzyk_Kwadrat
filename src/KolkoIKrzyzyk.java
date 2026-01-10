@@ -231,6 +231,14 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         return true;
     }
 
+    public boolean isLinePossible(State a, State b, State c){
+        boolean hasX = (a == State.WON_X || b == State.WON_X || c == State.WON_X);
+        boolean hasO = (a == State.WON_O || b == State.WON_O || c == State.WON_O);
+        boolean hasDraw = (a == State.DRAW || b == State.DRAW || c == State.DRAW);
+
+        return !hasDraw && !(hasX && hasO);
+    }
+
     public State checkIfGameIsFinished() {
         // Checking LeftRight
         for (int i = 0; i < 3; i++) {
@@ -264,15 +272,17 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
             return finishedBoard[2][0];
         }
 
-        // Checking if full
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 3; c++) {
-                if (finishedBoard[r][c] == State.UNFINISHED) {
-                    return State.UNFINISHED;
-                }
-            }
+        // Checking if there is possibility to still win
+        // Lines
+        for(int i = 0; i < 3; i++){
+            if(isLinePossible(finishedBoard[i][0],finishedBoard[i][1],finishedBoard[i][2])) return State.UNFINISHED;
+            if(isLinePossible(finishedBoard[0][i],finishedBoard[1][i],finishedBoard[2][i])) return State.UNFINISHED;
         }
+        // Diagonals
+        if(isLinePossible(finishedBoard[0][0],finishedBoard[1][1],finishedBoard[2][2])) return State.UNFINISHED;
+        if(isLinePossible(finishedBoard[2][0],finishedBoard[1][1],finishedBoard[0][2])) return State.UNFINISHED;
 
+        // There is no line where one of the players can win
         return State.DRAW;
     }
 
