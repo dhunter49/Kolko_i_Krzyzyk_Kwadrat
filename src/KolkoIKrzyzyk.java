@@ -115,9 +115,63 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
             // Changes buttons to white where next player is allowed clicking
             changeColorOfPossibleSection(clickedPositionOnBoard);
 
+            // Check if game is finished
+            State gameResult = checkIfGameIsFinished();
+            if (gameResult != State.UNFINISHED) {
+                handleGameOver(gameResult);
+            }
+
             // Sets NOW clicked as LAST clicked
             lastPoint = new Point(positionOfClicked);
         }
+    }
+
+    private void handleGameOver(State result) {
+        String message;
+        if (result == State.WON_X) message = "Gracz X wygrał grę!";
+        else if (result == State.WON_O) message = "Gracz O wygrał grę!";
+        else message = "Remis! Nikt nie może już wygrać.";
+
+        Object[] options = {"Zagraj ponownie", "Wyjdź"};
+        int choice = JOptionPane.showOptionDialog(
+                this,
+                message,
+                "Koniec gry",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.INFORMATION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+
+        if (choice == JOptionPane.YES_OPTION) {
+            restartGame();
+        } else {
+            System.exit(0);
+        }
+    }
+
+    private void restartGame() {
+        // Reset of table with states
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                finishedBoard[i][j] = State.UNFINISHED;
+            }
+        }
+
+        // Reset buttons on board
+        for (int row = 0; row < 9; row++) {
+            for (int col = 0; col < 9; col++) {
+                buttons[row][col].setText("");
+                buttons[row][col].setBackground(Color.white);
+            }
+        }
+
+        // Reset state of vars
+        allowAnywhere = true;
+        lastPoint = new Point(0, 0);
+        turnLabel.setText("Kolej gracza: X");
+        turnLabel.setForeground(new Color(0, 0, 170));
     }
 
     public void clearColorOfPossibleSection(Point boardPosition){
