@@ -4,14 +4,16 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 public class KolkoIKrzyzyk extends JFrame implements ActionListener {
+    private enum State {NOT_FINISHED, WON_X, WON_O, DRAW}
+
     private JButton[][] buttons = new JButton[9][9];
     private JLabel turnLabel = new JLabel("Kolej gracza: X", SwingConstants.CENTER);
     private JLabel resultLabel = new JLabel(" ", SwingConstants.CENTER);
     private JPanel[][] boardPanels = new JPanel[3][3];
     private JPanel mainBoardPanel = new JPanel();
 
-    // Table stores chars: 'X', 'O' - when won, ' ' - when unfinished, 'D' - when draw
-    private char[][] finishedBoard = new char[3][3];
+    // Table stores if a small board is won by x, won by y, came to a draw or is unfinished
+    private State[][] finishedBoard = new State[3][3];
     private Point lastPoint = new Point(0,0);
     private boolean allowAnywhere;
 
@@ -19,7 +21,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         allowAnywhere = true;
         for(int i = 0; i < 3; i++){
             for(int j = 0; j < 3; j++){
-                finishedBoard[i][j]=' ';
+                finishedBoard[i][j]=State.NOT_FINISHED;
             }
         }
 
@@ -71,7 +73,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
 
         if(clickedButton.getText().isEmpty() &&
                 (boardPositionOfClicked.equals(lastClickedPositionOnBoard) || allowAnywhere) &&
-                finishedBoard[boardPositionOfClicked.getX()][boardPositionOfClicked.getY()] == ' ') {
+                finishedBoard[boardPositionOfClicked.getX()][boardPositionOfClicked.getY()] == State.NOT_FINISHED) {
             clearColorOfPossibleSection(lastClickedPositionOnBoard);
 
             if (turnLabel.getText().equals("Kolej gracza: X")) {
@@ -89,10 +91,10 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
             if(checkIfFinished(boardPositionOfClicked))
                 changeColorOfFinished(boardPositionOfClicked);
             else
-                if(finishedBoard[lastClickedPositionOnBoard.getX()][lastClickedPositionOnBoard.getY()]==' ')
+                if(finishedBoard[lastClickedPositionOnBoard.getX()][lastClickedPositionOnBoard.getY()] == State.NOT_FINISHED)
                     changeColorOfBoardSection(lastClickedPositionOnBoard,Color.white);
 
-            allowAnywhere = finishedBoard[clickedPositionOnBoard.getX()][clickedPositionOnBoard.getY()] != ' ';
+            allowAnywhere = finishedBoard[clickedPositionOnBoard.getX()][clickedPositionOnBoard.getY()] != State.NOT_FINISHED;
             changeColorOfPossibleSection(clickedPositionOnBoard);
 
             lastPoint = new Point(positionOfClicked);
@@ -105,7 +107,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         } else {
             for(int row = 0; row < 3; row++){
                 for(int col = 0; col < 3; col++){
-                    if(finishedBoard[col][row] == ' ') {
+                    if(finishedBoard[col][row] == State.NOT_FINISHED) {
                         changeColorOfBoardSection(new Point(col, row), Color.white);
                     }
                 }
@@ -119,7 +121,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         } else {
             for(int row = 0; row < 3; row++){
                 for(int col = 0; col < 3; col++){
-                    if(finishedBoard[col][row] == ' ') {
+                    if(finishedBoard[col][row] == State.NOT_FINISHED) {
                         changeColorOfBoardSection(new Point(col, row), new Color(190, 190, 190));
                     }
                 }
@@ -129,11 +131,11 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
 
     // Checks to which color the section should be changed to and forwards it to another method.
     public void changeColorOfFinished(Point boardPosition){
-        if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == 'X')
+        if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == State.WON_X)
             changeColorOfBoardSection(boardPosition, new Color(170,170,255));
-        else if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == 'O')
+        else if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == State.WON_O)
             changeColorOfBoardSection(boardPosition, new Color(170,255,170));
-        else if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == 'D')
+        else if(finishedBoard[boardPosition.getX()][boardPosition.getY()] == State.DRAW)
             changeColorOfBoardSection(boardPosition, new Color(255,255,170));
     }
 
@@ -151,8 +153,7 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         for(int y=0;y<9;y++){
             for(int x=0;x<9;x++){
                 if(button==buttons[y][x]){
-                    Point out = new Point(x,y);
-                    return out;
+                    return new Point(x,y);
                 }
             }
         }
@@ -163,38 +164,43 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
         int startingRow = boardPosition.getY() * 3;
         int startingCol = boardPosition.getX() * 3;
 
+        // Checking LeftRight
         for (int i = 0; i < 3; i++) {
             if (!buttons[startingRow + i][startingCol].getText().isEmpty() &&
                     buttons[startingRow + i][startingCol].getText().equals(buttons[startingRow + i][startingCol + 1].getText()) &&
                     buttons[startingRow + i][startingCol].getText().equals(buttons[startingRow + i][startingCol + 2].getText())) {
-                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow + i][startingCol].getText().charAt(0);
+                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow + i][startingCol].getText().equals("X") ? State.WON_X : State.WON_O;
                 return true;
             }
         }
 
+        // Checking UpDown
         for (int i = 0; i < 3; i++) {
             if (!buttons[startingRow][startingCol + i].getText().isEmpty() &&
                     buttons[startingRow][startingCol + i].getText().equals(buttons[startingRow + 1][startingCol + i].getText()) &&
                     buttons[startingRow][startingCol + i].getText().equals(buttons[startingRow + 2][startingCol + i].getText())) {
-                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol + i].getText().charAt(0);
+                finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol + i].getText().equals("X") ? State.WON_X : State.WON_O;
                 return true;
             }
         }
 
+        // Checking diag LeftUpRightDown
         if (!buttons[startingRow][startingCol].getText().isEmpty() &&
                 buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
                 buttons[startingRow][startingCol].getText().equals(buttons[startingRow + 2][startingCol + 2].getText())) {
-            finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol].getText().charAt(0);
+            finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol].getText().equals("X") ? State.WON_X : State.WON_O;
             return true;
         }
 
+        // Checking diag RightUpLeftDown
         if (!buttons[startingRow][startingCol + 2].getText().isEmpty() &&
                 buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 1][startingCol + 1].getText()) &&
                 buttons[startingRow][startingCol + 2].getText().equals(buttons[startingRow + 2][startingCol].getText())) {
-            finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol + 2].getText().charAt(0);
+            finishedBoard[boardPosition.getX()][boardPosition.getY()] = buttons[startingRow][startingCol + 2].getText().equals("X") ? State.WON_X : State.WON_O;
             return true;
         }
 
+        // Checking if full
         for (int r = startingRow; r < startingRow + 3; r++) {
             for (int c = startingCol; c < startingCol + 3; c++) {
                 if (buttons[r][c].getText().isEmpty()) {
@@ -202,8 +208,53 @@ public class KolkoIKrzyzyk extends JFrame implements ActionListener {
                 }
             }
         }
-        finishedBoard[boardPosition.getX()][boardPosition.getY()] = 'D';
+        finishedBoard[boardPosition.getX()][boardPosition.getY()] = State.DRAW;
         return true;
+    }
+
+    public State checkIfGameIsFinished() {
+        // Checking LeftRight
+        for (int i = 0; i < 3; i++) {
+            if (finishedBoard[0][i] != State.NOT_FINISHED && finishedBoard[0][i] != State.DRAW &&
+                    finishedBoard[0][i] == finishedBoard[1][i] &&
+                    finishedBoard[0][i] == finishedBoard[2][i]) {
+                return finishedBoard[0][i];
+            }
+        }
+
+        // Checking UpDown
+        for (int i = 0; i < 3; i++) {
+            if (finishedBoard[i][0] != State.NOT_FINISHED && finishedBoard[i][0] != State.DRAW &&
+                    finishedBoard[i][0] == finishedBoard[i][1] &&
+                    finishedBoard[i][0] == finishedBoard[i][2]) {
+                return finishedBoard[i][0];
+            }
+        }
+
+        // Checking diag LeftUpRightDown
+        if (finishedBoard[0][0] != State.NOT_FINISHED && finishedBoard[0][0] != State.DRAW &&
+                finishedBoard[0][0] == finishedBoard[1][1] &&
+                finishedBoard[0][0] == finishedBoard[2][2]) {
+            return finishedBoard[0][0];
+        }
+
+        // Checking diag RightUpLeftDown
+        if (finishedBoard[2][0] != State.NOT_FINISHED && finishedBoard[2][0] != State.DRAW &&
+                finishedBoard[2][0] == finishedBoard[1][1] &&
+                finishedBoard[2][0] == finishedBoard[0][2]) {
+            return finishedBoard[2][0];
+        }
+
+        // Checking if full
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 3; c++) {
+                if (finishedBoard[r][c] == State.NOT_FINISHED) {
+                    return State.NOT_FINISHED;
+                }
+            }
+        }
+
+        return State.DRAW;
     }
 
     public static void main(String[] args){
