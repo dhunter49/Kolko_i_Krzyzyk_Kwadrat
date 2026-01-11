@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="KolkoIKrzyzykKwadrat:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/KolkoIKrzyzykKwadrat_jar</output-path>
+    <root id="archive" name="KolkoIKrzyzykKwadrat.jar">
+      <element id="module-output" name="KolkoIKrzyzykKwadrat" />
+    </root>
+  </artifact>
+</component>
