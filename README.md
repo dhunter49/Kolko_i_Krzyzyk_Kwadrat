@@ -9,9 +9,10 @@ Mój projekt przedstawia grę *Kółko i Krzyżyk²*. Gra jest również znana w
 Jak widać znak X jest położony **na środku po lewej** małej planszy, zatem gracz O może postawić swój znak tylko na małej planszy **środkowo-lewej**.
 3. Gracz X ponownie stawia swój znak, jednak tym razem jest ograniczony do wyboru gracza O
 4. Gdy jedna z gier na małych planszach została zakończona (występuje wygrana lub remis) - to w przypadku wskazania na to pole przez gracza, następny gracz może postawić swój znak w dowolnym dostępnym polu.\
-<img src="./README_Attachments/After_pointing_on_taken.png" width=500px>">
+<img src="./README_Attachments/After_pointing_on_taken.png" width=500px>
 5. Gra jest kontynuowana, aż jeden z graczy uzyska linię (w pionie, w poziomie lub ukośną) na dużej planszy, przy założeniu, że po wygranej małej planszy to pole jest "jego" (zaznaczane kolorystycznie) lub gdy nie będzie już szansy, aby którykolwiek z graczy wygrał - wtedy gra jest natychmiast zakańczana z informacją o remisie.\
 <img src="./README_Attachments/Game_end.png" width=500px>
+
 # Oznaczenia
 Każdy z graczy ma swój kolor - X jest niebieski, a O - zielone. Pole zapełnione kolorem niebieskim oznacza wygraną przez gracza X, a na zielono - wygraną przez gracza O, natomiast na żółto - remis. Dodatkowo pola szare, to pola niedostępne do kliknięcia, a białe - dostępne.
 # Działanie
