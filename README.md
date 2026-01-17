@@ -4,14 +4,19 @@ Adam Marzec (gr. lab. 7)
 Mój projekt przedstawia grę *Kółko i Krzyżyk²*. Gra jest również znana w niektórych miejscach pod nazwą *Super Kółko i Krzyżyk*. Posiada interfejs graficzny złożony z planszy przycisków 9x9 (łącznie 81), która jest podzielona na mniejsze plansze o wielkości 3x3 (tak jak zwyczajna gra w *Kółko i Krzyżyk*). Przyciski zmieniają kolor oraz tekst w zależności od stanu danego przycisku i stanu gry na danej małej planszy. Do gry potrzebne są dwie osoby.
 # Instrukcja
 1. Grę zawsze zaczyna gracz X, poprzez naciśnięcie dowolnego przycisku z 81 możliwych, aby postawić znak X.
-2. Następnie swoją kolej ma gracz O. Musi on postawić swój znak w małym kwadracie (3x3), który znajduje się na pozycji poprzednio klikniętego przez gracza X przycisku w odniesieniu do małego kwadratu. Zatem, gdy gracz X postawi znak w **lewym górnym** rogu małej planszy, to gracz O musi postawić swój znak w **lewym górnym** rogu dużej planszy. Ułatwieniem jest podświetlenie się przycisków - dostępne do wyboru pola są koloru białego, a pozostałe - szarego. Przykład: \
-<img src="./README_Attachments/First_move.png" width=500px>\
-Jak widać znak X jest położony **na środku po lewej** małej planszy, zatem gracz O może postawić swój znak tylko na małej planszy **środkowo-lewej**.
-3. Gracz X ponownie stawia swój znak, jednak tym razem jest ograniczony do wyboru gracza O
-4. Gdy jedna z gier na małych planszach została zakończona (występuje wygrana lub remis) - to w przypadku wskazania na to pole przez gracza, następny gracz może postawić swój znak w dowolnym dostępnym polu.\
-  <img src="./README_Attachments/After_pointing_on_taken.png" width=500px>\
-6. Gra jest kontynuowana, aż jeden z graczy uzyska linię (w pionie, w poziomie lub ukośną) na dużej planszy, przy założeniu, że po wygranej małej planszy to pole jest "jego" (zaznaczane kolorystycznie) lub gdy nie będzie już szansy, aby którykolwiek z graczy wygrał - wtedy gra jest natychmiast zakańczana z informacją o remisie.\
-<img src="./README_Attachments/Game_end.png" width=500px>
+2. Następnie swoją kolej ma gracz O. Musi on postawić swój znak w małym kwadracie (3x3), który znajduje się na pozycji poprzednio klikniętego przez gracza X przycisku w odniesieniu do małego kwadratu. Zatem, gdy gracz X postawi znak w **lewym górnym** rogu małej planszy, to gracz O musi postawić swój znak w **lewym górnym** rogu dużej planszy. Ułatwieniem jest podświetlenie się przycisków - dostępne do wyboru pola są koloru białego, a pozostałe - szarego. Przykład:
+
+    <img src="./README_Attachments/First_move.png" width=500px>  
+
+    Jak widać znak X jest położony **na środku po lewej** małej planszy, zatem gracz O może postawić swój znak tylko na małej planszy **środkowo-lewej**.
+2. Gracz X ponownie stawia swój znak, jednak tym razem jest ograniczony do wyboru gracza O
+2. Gdy jedna z gier na małych planszach została zakończona (występuje wygrana lub remis) - to w przypadku wskazania na to pole przez gracza, następny gracz może postawić swój znak w dowolnym dostępnym polu.
+
+    <img src="./README_Attachments/After_pointing_on_taken.png" width=500px>
+    
+2. Gra jest kontynuowana, aż jeden z graczy uzyska linię (w pionie, w poziomie lub ukośną) na dużej planszy, przy założeniu, że po wygranej małej planszy to pole jest "jego" (zaznaczane kolorystycznie) lub gdy nie będzie już szansy, aby którykolwiek z graczy wygrał - wtedy gra jest natychmiast zakańczana z informacją o remisie.
+   
+    <img src="./README_Attachments/Game_end.png" width=500px>
 
 # Oznaczenia
 Każdy z graczy ma swój kolor - X jest niebieski, a O - zielone. Pole zapełnione kolorem niebieskim oznacza wygraną przez gracza X, a na zielono - wygraną przez gracza O, natomiast na żółto - remis. Dodatkowo pola szare, to pola niedostępne do kliknięcia, a białe - dostępne.
